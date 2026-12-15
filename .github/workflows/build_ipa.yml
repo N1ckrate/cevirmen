@@ -1,0 +1,89 @@
+name: Build Cevirmen IPA
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build_ipa:
+    name: Build Unsigned iOS Release IPA
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode & macOS environment
+        run: |
+          sw_vers
+          xcode-select -p
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen --version
+
+      - name: Generate Cevirmen.xcodeproj via XcodeGen
+        run: |
+          xcodegen generate --spec project.yml
+          ls -la Cevirmen.xcodeproj
+
+      - name: Build unsigned Release app with extensions (iphoneos)
+        run: |
+          set -o pipefail
+          xcodebuild clean build \
+            -project Cevirmen.xcodeproj \
+            -scheme Cevirmen \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            ENABLE_BITCODE=NO | tee build/xcodebuild.log
+
+      - name: Verify embedded extensions and package Cevirmen.ipa
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Cevirmen.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: Cevirmen.app not found at $APP_PATH"
+            exit 1
+          fi
+
+          BROADCAST_EXT="$APP_PATH/PlugIns/CevirmenBroadcastExtension.appex"
+          LIVE_ACTIVITY_EXT="$APP_PATH/PlugIns/CevirmenLiveActivityExtension.appex"
+
+          if [ ! -d "$BROADCAST_EXT" ]; then
+            echo "ERROR: Missing embedded CevirmenBroadcastExtension.appex"
+            ls -la "$APP_PATH/PlugIns" || true
+            exit 1
+          fi
+
+          if [ ! -d "$LIVE_ACTIVITY_EXT" ]; then
+            echo "ERROR: Missing embedded CevirmenLiveActivityExtension.appex"
+            ls -la "$APP_PATH/PlugIns" || true
+            exit 1
+          fi
+
+          rm -rf build/ipa_staging Cevirmen.ipa
+          mkdir -p build/ipa_staging/Payload
+          cp -R "$APP_PATH" build/ipa_staging/Payload/Cevirmen.app
+
+          (cd build/ipa_staging && zip -r -9 ../../Cevirmen.ipa Payload)
+
+          echo "=== Cevirmen.ipa Archive Verification ==="
+          ls -lh Cevirmen.ipa
+          unzip -l Cevirmen.ipa | grep -E "Cevirmen\.app/(Cevirmen|Info\.plist|PlugIns/)" | head -n 40
+
+      - name: Upload Cevirmen.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cevirmen-iOS-IPA
+          path: Cevirmen.ipa
+          retention-days: 30
+          if-no-files-found: error

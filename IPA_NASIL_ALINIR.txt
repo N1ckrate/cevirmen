@@ -1,0 +1,82 @@
+======================================================================
+ÇEVİRMEN — Cevirmen.ipa DOSYASINI 2 TIKLA İNDİRME VE İPHONE'A KURMA REHBERİ
+======================================================================
+
+Bu proje Windows bilgisayarınızda oluşturuldu. iOS uygulamalarını (.ipa)
+derlemek için Apple'ın Xcode aracı yalnızca macOS üzerinde çalıştığından,
+projeye tam otomatik bir GitHub Actions bulut derleme iş akışı
+(`.github/workflows/build_ipa.yml`) hazır olarak eklendi.
+
+Tek satır kod yazmadan veya Mac'e ihtiyaç duymadan Cevirmen.ipa dosyanızı
+aşağıdaki 3 kolay adımda alabilirsiniz:
+
+----------------------------------------------------------------------
+ADIM 1: GitHub'a Yükle ve Cevirmen.ipa'yı 2 Tıkla İndir
+----------------------------------------------------------------------
+1. GitHub hesabınızda yeni bir depo (Repository) oluşturun (Private/Özel
+   veya Public olabilir) ve bu klasördeki tüm dosyaları (özellikle
+   `.github/workflows/build_ipa.yml` dahil) depoya yükleyin (git push
+   veya GitHub web arayüzünden yükleme).
+2. GitHub deponuzun üst menüsünden "Actions" sekmesine tıklayın:
+   - Yükleme (push) sonrası "Build Cevirmen IPA" iş akışı otomatik başlar.
+   - İsterseniz "Build Cevirmen IPA" -> "Run workflow" butonuna tıklayarak
+     istediğiniz zaman manuel de başlatabilirsiniz.
+3. Derleme yaklaşık 3–5 dakika içinde yeşil tik ile tamamlandığında,
+   tamamlanan iş akışına tıklayın ve sayfanın altındaki **Artifacts**
+   bölümünden **"Cevirmen-iOS-IPA"** dosyasına tıklayıp indirin.
+4. İndirdiğiniz ZIP dosyasını açtığınızda içinde doğrudan kurulum için
+   hazır **`Cevirmen.ipa`** dosyasını göreceksiniz (ana uygulama +
+   ReplayKit Ses Yayını Eklentisi + Dinamik Ada Canlı Aktivite Eklentisi
+   dahildir).
+
+----------------------------------------------------------------------
+ADIM 2: Sideloadly veya AltStore ile iPhone'a Kurulum
+----------------------------------------------------------------------
+ÖNERİLEN YÖNTEM — Sideloadly (Windows / macOS — App Group uyumlu):
+1. https://sideloadly.io adresinden Sideloadly uygulamasını kurun ve açın.
+2. iPhone'unuzu USB kablosuyla bilgisayara bağlayın ("Bu Bilgisayara Güven"
+   seçeneğini onaylayın).
+3. `Cevirmen.ipa` dosyasını Sideloadly penceresine sürükleyip bırakın.
+4. Apple ID (iCloud e-posta) adresinizi yazın ve **Start** butonuna basın.
+   * Not: Sideloadly, ana uygulama ile Broadcast & Live Activity eklentilerini
+     aynı App Group (`group.com.cevirmen.shared`) altında otomatik yeniden
+     imzalar; böylece YouTube/Safari üzerinden canlı ses yakalama sorunsuz
+     çalışır.
+5. Kurulum bitince iPhone'da:
+   Ayarlar > Genel > VPN ve Aygıt Yönetimi > Apple ID'niz > "Güven" (Trust)
+   adımlarını onaylayın. (iOS 16+ için Ayarlar > Gizlilik ve Güvenlik >
+   Geliştirici Modu'nun açık olduğundan emin olun.)
+
+ALTERNATİF — AltStore:
+- AltStore üzerinden `Cevirmen.ipa` dosyasını açıp yüklerken "Keep App
+  Extensions" (Uygulama Eklentilerini Koru) seçeneğini mutlaka seçin;
+  aksi halde ReplayKit sistem ses yakalama eklentisi silinir.
+
+----------------------------------------------------------------------
+ADIM 3: Ücretsiz Google Gemini API Anahtarı Ekleme (Pro Mod)
+----------------------------------------------------------------------
+1. https://aistudio.google.com/apikey adresine Google hesabınızla giriş yapın.
+2. "Create API Key" butonuna tıklayıp ücretsiz Gemini API anahtarınızı
+   kopyalayın (kredi kartı gerekmez, yüksek ücretsiz günlük kota sunar).
+3. iPhone'da **Çevirmen** uygulamasını açın -> alt menüden **Ayarlar**
+   sekmesine gidin.
+4. "Google Gemini API Anahtarı" kutusuna anahtarınızı yapıştırın,
+   **Kaydet**'e dokunun ve **Bağlantıyı Test Et** ile gecikmeyi (ms) görün.
+5. İsteğe Bağlı (İnternetsiz / Tamamen Ücretsiz Çevrimdışı Mod):
+   Ayarlar > **Dil Paketleri Yönetimi** ekranından İngilizce/Almanca/Japonca
+   vb. → Türkçe Apple dil paketlerini cihazınıza indirerek internetsiz de
+   çeviri yapabilirsiniz (iOS 18+).
+
+----------------------------------------------------------------------
+KULLANIM İPUÇLARI
+----------------------------------------------------------------------
+• YouTube / Safari / Twitch / Netflix üzerinde yüzen altyazı için:
+  "Canlı Çeviri" sekmesinden **Canlı Çeviriyi Başlat** -> **Yayını Başlat**
+  dokunun. PiP yüzen altyazı çubuğu otomatik açılır; artık istediğiniz
+  uygulamaya geçebilirsiniz!
+• Ekran yayını açmadan doğrudan izlemek için:
+  Herhangi bir YouTube veya `.m3u8` / `.mp4` linkini kopyalayın,
+  **Linkle İzle** sekmesindeki **"Panodaki Linki Aç"** çipine dokunun.
+• Safari veya YouTube'dan Apple Kestirmeler (Shortcuts) ile tek tık açmak
+  için özel URL şeması: `cevirmen://open?url=LINK`
+======================================================================
