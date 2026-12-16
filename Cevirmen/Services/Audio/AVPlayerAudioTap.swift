@@ -53,7 +53,7 @@ final class AVPlayerAudioTap {
                 }
             )
 
-            var tapOut: Unmanaged<MTAudioProcessingTap>?
+            var tapOut: MTAudioProcessingTap?
             let createStatus = MTAudioProcessingTapCreate(
                 kCFAllocatorDefault,
                 &callbacks,
@@ -67,7 +67,7 @@ final class AVPlayerAudioTap {
             }
 
             let params = AVMutableAudioMixInputParameters(track: audioTrack)
-            params.audioTapProcessor = createdTap.takeRetainedValue()
+            params.audioTapProcessor = createdTap
 
             let audioMix = AVMutableAudioMix()
             audioMix.inputParameters = [params]

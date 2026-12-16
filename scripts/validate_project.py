@@ -161,6 +161,10 @@ def check_swift_hazards(path: Path, text: str) -> None:
     if "LiveActivityIntent" in text and "LocalizedStringKey" in text:
         ERRORS.append(f"{rel}: LiveActivityIntent title must be LocalizedStringResource, not LocalizedStringKey")
 
+    # 6. Modern iOS 18+/26 SDK imports MTAudioProcessingTapCreate tapOut as managed MTAudioProcessingTap?
+    if "Unmanaged<MTAudioProcessingTap>" in text:
+        ERRORS.append(f"{rel}: Use managed 'MTAudioProcessingTap?' instead of 'Unmanaged<MTAudioProcessingTap>?'")
+
 
 def main() -> int:
     swift_files = sorted(ROOT.rglob("*.swift"))

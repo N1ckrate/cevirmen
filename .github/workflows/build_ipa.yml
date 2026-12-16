@@ -34,8 +34,9 @@ jobs:
 
       - name: Build unsigned Release app with extensions (iphoneos)
         run: |
+          mkdir -p build
           set -o pipefail
-          xcodebuild clean build \
+          if ! xcodebuild clean build \
             -project Cevirmen.xcodeproj \
             -scheme Cevirmen \
             -configuration Release \
@@ -45,7 +46,11 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            ENABLE_BITCODE=NO | tee build/xcodebuild.log
+            ENABLE_BITCODE=NO 2>&1 | tee build/xcodebuild.log; then
+            echo "=== COMPILER ERRORS SUMMARY ==="
+            grep -E "(: error:|fatal error:|\*\* BUILD FAILED \*\*)" build/xcodebuild.log || true
+            exit 1
+          fi
 
       - name: Verify embedded extensions and package Cevirmen.ipa
         run: |
